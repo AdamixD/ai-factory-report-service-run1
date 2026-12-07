@@ -1,0 +1,29 @@
+# Roadmap – report-service
+
+## Stage
+- Current: P0b
+- Stages: P0a, P0b, P3, P4, P5
+- Gate: P3 – the maintainer accepts the FR and NFR rows of R1, with the glossary and the conceptual domain model (af-grilling)
+- Done when: every Must row of phase R1 is `accepted`
+
+## Now
+| ID | Item | FR | After | State | Issue | Notes |
+|---|---|---|---|---|---|---|
+| E1 | Report API v1: data model, contract v1 and backend for the formula sheet | FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10 | – | planned | – | – |
+| T-01 | Sync ai-factory-core v0.2.1, which fixes the red `Secrets` check on `develop` (core #296) | – | – | planned | – | first item: unblocks the merge train; merged once by hand past the green-base rule (coordinator 2026-12-07) |
+| US-01 | Contract v1: `contracts/openapi.yaml` with both endpoints, the OIDC client-credentials scheme with the roles `Report.Writer` and `Report.Reader`, and the formula-sheet schema; data model (af-derive-model) | FR-01, FR-02, FR-03, FR-05, FR-10 | T-01 | planned | – | the first deliverable; the formula-sheet payload agreed with formula-maker (its E3) |
+| US-02 | Formula sheet PDF: render, store and return the file and its metadata | FR-01, FR-02, FR-03, FR-04, FR-06, FR-09 | US-01 | planned | – | ADR-0001 (WeasyPrint) |
+| US-03 | CSV format of the formula sheet | FR-07 | US-02 | planned | – | – |
+| US-04 | Retention: daily purge after 30 days | FR-08 | US-02 | planned | – | – |
+| US-05 | Enforce OIDC authentication and the roles | FR-10 | US-02 | planned | – | after the core v0.3.0 sync (core US-15a); `app/core/auth.py` stays untouched until then |
+
+## Next
+| ID | Item | FR | After | State | Issue | Notes |
+|---|---|---|---|---|---|---|
+| E2 | Change requests after v1: completion webhook (minor), asynchronous generation (contract v2), XLSX and its later withdrawal | FR-11 | E1 | planned | – | pilot scenarios of SRC-01@v1 §Zmiany wymagań, run through af-requirements as CRs |
+
+## Later
+| ID | Item | FR | After | State | Issue | Notes |
+|---|---|---|---|---|---|---|
+| E3 | Bill of materials report type for blade-maker | FR-13 | E1 | deferred | – | returns when blade-maker starts; minor contract version |
+| E4 | Per-consumer rate limits | FR-12 | E1 | deferred | – | returns with real load or a second consumer |
