@@ -15,7 +15,7 @@
 | US-02 | Formula sheet PDF: render, store and return the file and its metadata | FR-01, FR-02, FR-03, FR-04, FR-06 | US-01 | planned | – | ADR-0001 (WeasyPrint); until US-05 every report belongs to the consumer `local-dev` (BR-08) |
 | US-03 | CSV format of the formula sheet | FR-07 | US-02 | planned | – | – |
 | US-04 | Retention: daily purge after 30 days | FR-08 | US-02 | planned | – | – |
-| US-05 | Enforce OIDC authentication and the roles, and reports owned per consumer | FR-09, FR-10 | US-02 | planned | – | after the core v0.3.0 sync (core US-15, #303, part 15a); `api/app/core/auth.py` stays untouched until then |
+| US-05 | Enforce OIDC authentication and the roles, and reports owned per consumer | FR-09, FR-10 | US-02 | planned | – | after the core v0.3.0 sync (core US-15, core #303, part 15a); `api/app/core/auth.py` stays untouched until then |
 
 ## Next
 | ID | Item | FR | After | State | Issue | Notes |

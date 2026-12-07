@@ -19,7 +19,7 @@ erDiagram
 
 | Concept | Definition | System of record | Stored by this product | Lifecycle |
 |---|---|---|---|---|
-| consumer | An AI Factory product that requests reports through the API, identified by the OIDC client of its token (`client_id`). | identity provider (OIDC) | no, referenced by `client_id` | – |
+| consumer | An AI Factory product that requests reports through the API, identified by the OIDC client of its token (`client_id`); before authentication is enforced (US-05), the fixed consumer `local-dev`. | identity provider (OIDC) | no, referenced by `client_id` | – |
 | report type | The kind of report, which fixes the shape of the input data and the templates, for example `formula-sheet`. | report-service (contract) | yes, in the contract and code | – |
 | report format | The file format of a report: `pdf` or `csv` (`xlsx` planned). | report-service (contract) | yes, in the contract and code | – |
 | template | The layout that renders the data of one report type into one report format, kept in this repository. | report-service (repository) | yes, as files in the repository | – |
@@ -50,8 +50,8 @@ Read a row as: each consumer requests 0..n reports; each report is requested by 
 | BR-04 | Each report type has one template per report format it supports. | FR-04, FR-06, FR-07 |
 | BR-05 | Templates are owned by the service team; consumers request template changes through issues. | product grilling 2026-12-07 |
 | BR-06 | The template version that renders a report belongs to the template of the report's own type and format. | FR-04 |
-| BR-07 | An expired report is no longer served: from its expiry until the purge deletes it, a request for it gets 404 as after deletion. | FR-02, FR-03, FR-08 |
-| BR-08 | A report created without a token (local development only) belongs to the fixed consumer `local-dev`. | FR-10 |
+| BR-07 | An expired report is no longer served: from its expiry until the purge deletes it, a request for it gets 404 as after deletion. | FR-08 |
+| BR-08 | Until authentication is enforced (US-05), every report belongs to the fixed consumer `local-dev`; afterwards every request carries a token, in development from core's local issuer. | product grilling 2026-12-07 (authentication after the core v0.3.0 sync); review round 1 |
 
 ## Lifecycles
 
