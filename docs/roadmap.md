@@ -10,12 +10,12 @@
 | ID | Item | FR | After | State | Issue | Notes |
 |---|---|---|---|---|---|---|
 | E1 | Report API v1: data model, contract v1 and backend for the formula sheet | FR-01, FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10 | – | planned | – | – |
-| T-01 | Sync ai-factory-core v0.2.1, which fixes the red `Secrets` check on `develop` (core #296) | – | – | planned | – | first item: unblocks the merge train; merged once by hand past the green-base rule (coordinator 2026-12-07) |
-| US-01 | Contract v1: `contracts/openapi.yaml` with both endpoints, the OIDC client-credentials scheme with the roles `Report.Writer` and `Report.Reader`, and the formula-sheet schema; data model (af-derive-model) | FR-01, FR-02, FR-03, FR-05, FR-10 | T-01 | planned | – | the first deliverable; the formula-sheet payload agreed with formula-maker (its E3) |
-| US-02 | Formula sheet PDF: render, store and return the file and its metadata | FR-01, FR-02, FR-03, FR-04, FR-06, FR-09 | US-01 | planned | – | ADR-0001 (WeasyPrint) |
+| T-01 | Sync ai-factory-core v0.2.1, which fixes the red `Secrets` check on `develop` (core #296) | – | – | planned | – | first item: unblocks the merge train, which refuses a red base; how this first pull request merges is the maintainer's decision (`docs/core-observations.md` item 1) |
+| US-01 | Contract v1: `contracts/openapi.yaml` with the three operations (create, file, metadata), the OIDC client-credentials scheme with the roles `Report.Writer` and `Report.Reader`, and the formula-sheet schema; data model (af-derive-model) | FR-01, FR-02, FR-03, FR-05, FR-10 | T-01 | planned | – | the first deliverable; the formula-sheet payload agreed with formula-maker (its E3) |
+| US-02 | Formula sheet PDF: render, store and return the file and its metadata | FR-01, FR-02, FR-03, FR-04, FR-06 | US-01 | planned | – | ADR-0001 (WeasyPrint); until US-05 every report belongs to the consumer `local-dev` (BR-08) |
 | US-03 | CSV format of the formula sheet | FR-07 | US-02 | planned | – | – |
 | US-04 | Retention: daily purge after 30 days | FR-08 | US-02 | planned | – | – |
-| US-05 | Enforce OIDC authentication and the roles | FR-10 | US-02 | planned | – | after the core v0.3.0 sync (core US-15a); `app/core/auth.py` stays untouched until then |
+| US-05 | Enforce OIDC authentication and the roles, and reports owned per consumer | FR-09, FR-10 | US-02 | planned | – | after the core v0.3.0 sync (core US-15, #303, part 15a); `api/app/core/auth.py` stays untouched until then |
 
 ## Next
 | ID | Item | FR | After | State | Issue | Notes |

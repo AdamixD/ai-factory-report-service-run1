@@ -13,6 +13,7 @@
 │   ├── adr/             decisions of this product
 │   ├── GLOSSARY.md      terms and their source terms; domain-model.md – conceptual model (af-grilling)
 │   ├── roadmap.md       stage, gate and plan (only through af-roadmap; CI Roadmap)
+│   ├── core-observations.md  lessons about ai-factory-core from this pilot, for core
 │   ├── ux/acceptance/   prototype acceptance records prototype-vN.md (af-prototype)
 │   ├── data-model.md    logical relational model (af-derive-model)
 │   └── generated/       schema.sql – PostgreSQL DDL generated from data-model.md (never edited; CI Data model)

@@ -25,8 +25,8 @@ service owns them once (SRC-01@v1 §Użytkownicy i problem).
   (planned change request, minor version), XLSX (FR-11), rate limits (FR-12), the `bom`
   type (FR-13).
 - PDF signatures and watermarks.
-- Hosting: no deployment before the core v0.3.0 sync; the target is Azure Container Apps
-  (core US-26) once a subscription exists.
+- Hosting: no deployment before the core v0.3.0 sync; the target is Azure; core US-26 decides the service
+  (Container Apps or App Service) once a subscription exists.
 
 ## Visibility
 Public pilot repository (core ADR-0046): fictitious data only (NFR-04).
