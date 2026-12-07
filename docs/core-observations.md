@@ -49,3 +49,20 @@ version it was seen on and what core could change.
    or move the check to a trigger that runs without the setting.
    Outcome: on 2026-12-07 the maintainer allowed `pull_request_target` in the repository's
    Actions policy (allowed events); `Core sync` then ran on #3 and the merge train merged it.
+
+## 2026-12-07 – deriving contract v1 (US-01)
+
+9. **A contract-first pull request cannot be green in a fastapi product** (core #311). Once
+   `contracts/openapi.yaml` and `docs/generated/schema.sql` exist, CI `API database` needs
+   migrations that produce the schema and an application that serves every canon operation
+   (gates 1 and 3); the allowlist covers only gate 1. "Derive the contract at P3, build the
+   backend at P4" therefore fails here; US-01 absorbed US-02 and US-03 so that the contract
+   lands with its implementation. Core could let a canon run ahead of the code at P3, or
+   document the combined path.
+10. **The logical model has no binary type** (core #309). A product that stores files (here
+    the rendered report) cannot model a `bytea` column, because the migrations must equal
+    `schema.sql`; report-service stores base64 in `text` until core adds one.
+11. **The formula-sheet hand-over differs in decimals.** formula-maker's contract 0.1.0
+    (`getFormulaSheet`) carries shares and masses as JSON numbers; core ADR-0051 and
+    GR-API-001 require strings with a pattern, which report-service's contract uses. formula-maker
+    has to move to strings before it calls report-service (its P4).
