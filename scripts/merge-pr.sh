@@ -10,7 +10,8 @@
 # 3. round: update the branch with the base tip if it is behind, wait for the checks
 #    of that exact head, re-read base and head; repeat if either moved.
 #    Into develop (and --hotfix) the update is local (scripts/update-pr-branch.sh), because
-#    GitHub's server-side update ignores merge=union (ADR-0003); --release uses gh pr update-branch.
+#    GitHub's server-side update ignores merge=union (ADR-0003). --release never updates develop
+#    (#290, ADR-0066): main may be ahead only by commits that add nothing develop lacks.
 # 4. into develop: when the base has .github/workflows/core-sync.yml, refuse unless every
 #    `Core sync` check run of the head comes from its pull_request_target run (ADR-0064)
 # 5. confirm (unless --yes), then merge only that head (--match-head-commit):
@@ -30,7 +31,7 @@ NO_CHECKS_GRACE_SECONDS="${MERGE_PR_NO_CHECKS_GRACE_SECONDS:-90}"
 log() { echo "merge-pr: $*"; }
 die() { local code="$1"; shift; echo "merge-pr: error: $*" >&2; exit "$code"; }
 usage() {
-  sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
   exit 64
 }
 
@@ -196,20 +197,30 @@ else
   [ "$base" = "develop" ] || die 1 "base must be develop (or main with --release or --hotfix), got $base"
   method="--squash" method_name="squash"
 fi
+# Every mode reads git: the local update (ADR-0003), the hotfix's develop check (ADR-0065) and the
+# release's content check (#290) need this clone and a remote that points at $repo.
+remote=""
+for r in $(git remote); do
+  url="$(git remote get-url "$r")"
+  case "$url" in *"$repo"|*"$repo.git"|*"$repo/") remote="$r"; break ;; esac
+done
+[ -n "$remote" ] || die 1 "no git remote points at $repo; run the train from a clone of it"
 if [ "$release" -eq 0 ]; then
-  # Local update (ADR-0003): needs this clone and a remote that points at $repo.
   update_script="$(cd "$(dirname "$0")" && pwd)/update-pr-branch.sh"
   [ -x "$update_script" ] || die 1 "missing $update_script"
-  remote=""
-  for r in $(git remote); do
-    url="$(git remote get-url "$r")"
-    case "$url" in *"$repo"|*"$repo.git"|*"$repo/") remote="$r"; break ;; esac
-  done
-  [ -n "$remote" ] || die 1 "no git remote points at $repo; run the train from a clone of it"
   update_name="local merge via $remote, scripts/update-pr-branch.sh"
-else
-  update_name="gh pr update-branch $pr"
 fi
+
+# --release (#290, ADR-0066): the train never updates develop with main, because only a merged pull
+# request may move develop (GR-GIT-004). Main is ahead of develop after every release by its
+# release merge commit (develop takes squash commits); scripts/ci/check_base_is_current.py, the
+# check of CI `Base is current`, accepts it when it adds nothing develop lacks (GR-GIT-005).
+release_current() {
+  git fetch -q "$remote" "+refs/heads/main:refs/remotes/$remote/main" "+refs/heads/develop:refs/remotes/$remote/develop" \
+    || die 1 "cannot fetch main and develop from $remote"
+  python3 -B "$(cd "$(dirname "$0")" && pwd)/ci/check_base_is_current.py" \
+    --base-ref main --head-ref develop --base "$1" --head "$2" --pr "$pr"
+}
 if [ "$hotfix" -eq 1 ]; then
   # ADR-0006, ADR-0065: the change reaches develop first, through fix/<N>-<slug> (any head of issue N
   # counts); the rule is scripts/ci/process_rules.py's, which the router shares.
@@ -247,6 +258,15 @@ while :; do
   head_sha="$(pr_field headRefOid)"
   behind="$(behind_by "$base_sha" "$head_sha")"
   log "round $round: $base ${base_sha:0:7}, head ${head_sha:0:7}, behind by $behind"
+  if [ "$release" -eq 1 ] && [ "$behind" -gt 0 ]; then
+    rc=0; current="$(release_current "$base_sha" "$head_sha")" || rc=$?
+    case "$rc" in
+      0) log "$current"; log "merging without an update (#290)" ;;
+      1) die 1 "${current#::error::}" ;;
+      *) die 1 "cannot compare main and develop (see the error above)" ;;
+    esac
+    behind=0
+  fi
 
   if [ "$dry_run" -eq 1 ]; then
     if [ "$behind" -gt 0 ]; then
@@ -262,13 +282,8 @@ while :; do
 
   if [ "$behind" -gt 0 ]; then
     log "updating $head with $base ($update_name)"
-    if [ "$release" -eq 0 ]; then
-      "$update_script" "$remote" "$base" "$head" --expect-base "$base_sha" --expect-head "$head_sha" >/dev/null \
-        || die 3 "could not update $head (conflict, or a branch moved); see the error above"
-    else
-      gh pr update-branch "$pr" --repo "$repo" >/dev/null \
-        || die 3 "could not update $head (merge conflict?); merge $base into it by hand"
-    fi
+    "$update_script" "$remote" "$base" "$head" --expect-base "$base_sha" --expect-head "$head_sha" >/dev/null \
+      || die 3 "could not update $head (conflict, or a branch moved); see the error above"
     for _ in 1 2 3 4 5 6; do
       new_sha="$(pr_field headRefOid)"
       [ "$new_sha" = "$head_sha" ] || break

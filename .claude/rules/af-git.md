@@ -39,13 +39,14 @@
   git push origin feat/42-formula-versions   # then open a pull request
   ```
 
-- GR-GIT-005 MUST: A pull request merges only when its head contains the current tip of its base branch and its checks on that head are green.
+- GR-GIT-005 MUST: A pull request merges only when its head contains the current tip of its base branch and its checks on that head are green. The release pull request `develop → main` may instead hold the base tip's content: merging the base tip into the head gives the head's tree (core ADR-0066).
 
   ```text
   # Incorrect
   PR #57: head is 3 commits behind develop, checks green on the old head -> merge
   # Correct
   PR #57: branch updated with develop, checks green on the new head -> merge
+  PR #12 develop -> main: main ahead only by its release merge commit, merge gives develop's tree, checks green on develop -> merge
   ```
 
 - GR-GIT-006 SHOULD: A `spike/` branch is never merged; only its outcome (ADR or requirement) lands through a separate branch.
