@@ -15,7 +15,7 @@ Source: `policies/api/POLICY.md` version 0.1.0. Applies: file classes `contract`
 Rationale: a JSON number loses precision across languages and parsers; a string with a pattern gives the same value and the same validation in TypeScript, Python and the invariant vectors (ADR-0051). Money, when a product first carries amounts, becomes a separate rule: an integer in the currency's minor unit with an ISO 4217 currency.
 
 Checks:
-- contracts/openapi.yaml is the only API canon, is valid, changes only with its spec and holds decimals as strings (ADR-0024, ADR-0050, GR-API-001) – `.github/workflows/ci.yml:186`
+- contracts/openapi.yaml is the only API canon, is valid, changes only with its spec and holds decimals as strings (ADR-0024, ADR-0050, GR-API-001) – `.github/workflows/ci.yml:181`
 - GR-ERR-003 GR-ERR-004 GR-LOG-001 GR-LOG-003 GR-SEC-002 GR-API-001 tests without the database (rule tests in tests/rules) – `.github/workflows/fastapi.yml:143`
 - GR-API-001 (test_GR_API_001_a_matching_string_is_accepted_and_serialised_as_a_string) – `api/tests/rules/test_api_rules.py:24`
 - GR-API-001 (test_GR_API_001_a_string_outside_the_pattern_is_refused) – `api/tests/rules/test_api_rules.py:31`
@@ -53,7 +53,7 @@ Checks:
 Rationale: long-lived shared secrets are the exception for systems without OIDC, not a shortcut around the identity provider (ADR-0049).
 
 Checks:
-- GR-AUTH-002 contracts/upstreams.yaml - basic and api-key only outside the identity provider, secrets named not given (ai-factory-core ADR-0049) – `.github/workflows/ci.yml:197`
+- GR-AUTH-002 contracts/upstreams.yaml - basic and api-key only outside the identity provider, secrets named not given (ai-factory-core ADR-0049) – `.github/workflows/ci.yml:192`
 - GR-AUTH-002 (test_GR_AUTH_002_shared_secrets_only_outside_the_identity_provider) – `api/tests/rules/test_auth_rules.py:29`
 - GR-AUTH-002 (test_GR_AUTH_002_basic_on_an_upstream_in_the_identity_provider_is_refused) – `api/tests/test_upstream.py:132`
 
@@ -119,7 +119,7 @@ Checks:
 
 ## git
 
-Source: `policies/git/POLICY.md` version 0.1.2. Applies: always.
+Source: `policies/git/POLICY.md` version 0.1.3. Applies: always.
 
 ### GR-GIT-001
 
@@ -128,7 +128,7 @@ Source: `policies/git/POLICY.md` version 0.1.2. Applies: always.
 Rationale: the type drives release notes and versioning; the issue number links the change to its spec; a squash merge keeps the pull request title as the subject.
 
 Checks:
-- Title and commits follow Conventional Commits with the issue number (GR-GIT-001) – `.github/workflows/ci.yml:85`
+- Title and commits follow Conventional Commits with the issue number (GR-GIT-001) – `.github/workflows/ci.yml:80`
 
 ### GR-GIT-002
 
@@ -145,7 +145,7 @@ Checks: none – review only.
 Rationale: the type picks the base branch and the number ties the branch to its issue and spec directory.
 
 Checks:
-- The branch is named <type>/<issue>-<slug> (GR-GIT-003) – `.github/workflows/ci.yml:90`
+- The branch is named <type>/<issue>-<slug> (GR-GIT-003) – `.github/workflows/ci.yml:85`
 
 ### GR-GIT-004
 
@@ -154,11 +154,11 @@ Checks:
 Rationale: the pull request is where CI, review and the merge order are enforced.
 
 Checks:
-- Every commit pushed to develop or main came from a merged pull request (GR-GIT-004) – `.github/workflows/ci.yml:128`
+- Every commit pushed to develop or main came from a merged pull request (GR-GIT-004) – `.github/workflows/ci.yml:123`
 
 ### GR-GIT-005
 
-**MUST** – A pull request merges only when its head contains the current tip of its base branch and its checks on that head are green.
+**MUST** – A pull request merges only when its head contains the current tip of its base branch and its checks on that head are green. The release pull request `develop → main` may instead hold the base tip's content: merging the base tip into the head gives the head's tree (core ADR-0066).
 
 Rationale: green checks on an outdated head say nothing about the code that lands after merge.
 

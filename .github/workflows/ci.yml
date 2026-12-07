@@ -63,15 +63,10 @@ jobs:
       - name: Head contains the tip of the base branch (GR-GIT-005)
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          base_tip="$(git rev-parse "origin/$BASE_REF")"
-          if git merge-base --is-ancestor "$base_tip" HEAD; then
-            echo "Head contains $BASE_REF at ${base_tip:0:7}."
-          else
-            echo "::error::Branch is behind $BASE_REF (${base_tip:0:7}). Update it: scripts/merge-pr.sh $PR_NUMBER (or 'Update branch' on GitHub)."
-            exit 1
-          fi
+        # the release pull request develop -> main may hold the base tip's content instead (ADR-0066)
+        run: python3 scripts/ci/check_base_is_current.py --base-ref "$BASE_REF" --head-ref "$HEAD_REF" --base "$(git rev-parse "origin/$BASE_REF")" --head HEAD --pr "$PR_NUMBER"
 
   commit-messages:
     name: Commit messages
