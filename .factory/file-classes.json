@@ -1,0 +1,20 @@
+{
+  "classes": {
+    "contract": [
+      "contracts/**"
+    ],
+    "data": [
+      "docs/data-model.md",
+      "docs/domain-model.md",
+      "docs/generated/schema.sql"
+    ],
+    "source": [
+      "api/app/**",
+      "api/migrations/**",
+      "api/scripts/**",
+      "api/tests/**"
+    ],
+    "ui": []
+  },
+  "schema": 1
+}

@@ -1,0 +1,11 @@
+# AI Factory profile of this product repository (written by factory init).
+schema: 1
+product: report-service
+kind: product
+stacks: [fastapi]          # stack packages from core; the common layer is always applied; the product's shape follows from what they provide (ai-factory-core ADR-0047)
+core-commit: 66db35095b37b3cad35095bb5a080e682798d4a9  # core revision this repository was created from
+speckit-lock: .factory/speckit.lock.json
+branches:
+  integration: develop
+  production: main
+  template: "{type}/{number}-{slug}"  # number = GitHub issue, not padded
