@@ -1,0 +1,13 @@
+{
+  "invariant": "report-type-format",
+  "description": "A report request names a report type the service offers and a report format that type has a template for; in contract v1 the type formula-sheet with the formats pdf and csv.",
+  "rules": ["BR-04"],
+  "cases": [
+    { "name": "formula sheet as pdf", "input": { "type": "formula-sheet", "format": "pdf" }, "valid": true },
+    { "name": "formula sheet as csv", "input": { "type": "formula-sheet", "format": "csv" }, "valid": true },
+    { "name": "planned type bom", "input": { "type": "bom", "format": "pdf" }, "valid": false, "errorCode": "report-type-not-supported" },
+    { "name": "unknown type", "input": { "type": "invoice", "format": "pdf" }, "valid": false, "errorCode": "report-type-not-supported" },
+    { "name": "planned format xlsx", "input": { "type": "formula-sheet", "format": "xlsx" }, "valid": false, "errorCode": "report-format-not-supported" },
+    { "name": "unknown format", "input": { "type": "formula-sheet", "format": "docx" }, "valid": false, "errorCode": "report-format-not-supported" }
+  ]
+}
