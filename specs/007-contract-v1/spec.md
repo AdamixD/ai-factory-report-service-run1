@@ -1,4 +1,4 @@
-# Feature Specification: Contract v1 and data model of the report API
+# Feature Specification: Report API v1 for the formula sheet
 
 **Feature Branch**: `feat/7-contract-v1`
 
@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "US-01 (#7): contract v1 in `contracts/openapi.yaml` – create a report, get its file, get its metadata; OAuth2 client credentials with the roles `Report.Writer` and `Report.Reader` as scopes; a JSON Schema of the data per report type (`formula-sheet`); problem+json errors – and the logical data model with its generated DDL (af-derive-model, stage P3)."
+**Input**: User description: "US-01 (#7): contract v1 in `contracts/openapi.yaml` – create a report, get its file, get its metadata; OAuth2 client credentials with the roles `Report.Writer` and `Report.Reader` as scopes; a JSON Schema of the data per report type (`formula-sheet`); problem+json errors – and the logical data model with its generated DDL (af-derive-model, stage P3). Widened on 2026-12-07 to the migration and the three operations with PDF and CSV rendering and storage (US-02 and US-03 absorbed), because in a fastapi product the contract can land only with its implementation (AdamixD/ai-factory-core#311)."
 
 ## Clarifications
 
@@ -25,6 +25,7 @@ Feature grilling of US-01, answered by the coordinator session as the maintainer
 - Q: Which version does the contract carry? → A: `info.version` 0.1.0 with paths under `/v1`: 0.x until the backend is accepted; `/v1` is the major path of NFR-05.
 - Q: How is security declared? → A: An `oauth2` client-credentials scheme whose scopes are the role names `Report.Writer` and `Report.Reader` (core GR-AUTH-004, planned in core #303); create needs `Report.Writer`, both reads `Report.Reader`. The token URL is the identity provider's per environment. Every operation declares it now; enforcement comes with US-05.
 - Q: Which invariant vectors? → A: One, `report-type-format` (BR-04): the supported pairs of type and format, with the codes `report-type-not-supported` and `report-format-not-supported`. No other business rule maps an input to valid or invalid.
+- Q: Can the contract merge before the backend? → A: No. CI `API database` needs migrations equal to `schema.sql` and an application that serves every canon operation; weakening the gates was rejected. US-01 therefore delivers the migration and the three operations, with PDF and CSV rendering and storage (US-02 and US-03 absorbed; coordinator as the maintainer's proxy, round 2). It merges only after the maintainer decides ADR-0001.
 - Q: Which tables? → A: One, `report`: id, consumer, type, format, template version, content (base64), content size, creation and expiry times. Templates live in the repository and are not stored.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -96,6 +97,10 @@ A consumer developer learns from the contract which credentials and role each op
 - **FR-007**: The contract MUST name the invariant `report-type-format` in `x-invariants` where type and format are enforced, and `tests/vectors/report-type-format.json` MUST hold its cases (core FR-29).
 - **FR-008**: `docs/data-model.md` MUST describe the table `report`, and `docs/generated/schema.sql` MUST be generated from it (core ADR-0038).
 - **FR-009**: This feature changes `contracts/openapi.yaml`, the only API canon (core ADR-0024, ADR-0050).
+- **FR-010**: The service MUST implement the three operations as the canon declares them, so that CI `API database` passes: the migrations produce `docs/generated/schema.sql`, and contract gates 1 (structure) and 3 (behaviour) pass.
+- **FR-011**: Creating a report MUST render it with the current template of its type and format: PDF from an HTML template (ADR-0001), CSV as UTF-8 with a header row; store the file with its metadata, `expires_at` = `created_at` + 30 days, and the consumer `local-dev` until US-05 (FR-01, FR-04, FR-06, FR-07, BR-03, BR-08).
+- **FR-012**: Reading a report MUST answer 404 for an unknown id, a report of another consumer, or one at or after its expiry (FR-08, FR-09, BR-01, BR-07).
+- **FR-013**: A body over 1 MB MUST be refused with 413 before it is parsed (NFR-03); every log line of a request MUST carry its trace id (NFR-02).
 
 ### Key Entities
 
@@ -110,11 +115,12 @@ A consumer developer learns from the contract which credentials and role each op
 - **SC-001**: `contracts/openapi.yaml` passes the pinned OpenAPI validator and CI `Contract`.
 - **SC-002**: `python3 scripts/data_model_ddl.py --check` and `python3 scripts/ci/check_vectors.py` pass.
 - **SC-003**: A sample formula sheet in the shape of formula-maker's `getFormulaSheet` response, with its decimals as strings, validates against the `formula-sheet` schema without other changes.
+- **SC-005**: CI `API lint`, `API test` and `API database` pass on the pull request.
 - **SC-004**: Every Must FR of E1 that the contract serves (FR-01, FR-02, FR-03, FR-05, FR-10) is named by an `x-fr` of an operation.
 
 ## Assumptions
 
-- The backend (US-02 onwards) implements the contract; this feature writes no code under `api/`.
+- The backend is written in `api/` by the `af-fastapi` conventions (`docs/tech.md`, `docs/structure.md`); the purge (US-04) and authentication enforcement (US-05) are later items.
 - `api/app/core/auth.py` stays untouched until the core v0.3.0 sync.
 - The token URL depends on the environment's identity provider; the contract carries a relative placeholder and says so.
 - Reports are small (a formula sheet PDF of at most 5 pages, NFR-01), so base64 in a text column is acceptable for v1.
