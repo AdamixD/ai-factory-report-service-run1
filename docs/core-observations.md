@@ -11,6 +11,8 @@ version it was seen on and what core could change.
    cannot go through the merge train: the first product pull request needs a manual override.
    Core could ship the fix as a patch release, or let the merge train accept a red base when
    the only failing check is fixed by the pull request itself.
+   Outcome: core v0.2.1 brought `.gitleaks.toml` (core ADR-0067). The sync pull request (#5)
+   was merged by hand on 2026-12-07 with the maintainer's consent, because of item 8.
 2. **The first push runs no CI.** `git push -u origin develop main` into a new repository
    started no workflow (the same happened in formula-maker, which then used
    `workflow_dispatch`). `bootstrap.md` step 7 ("wait for the `ci` run on `develop`")
@@ -35,3 +37,15 @@ version it was seen on and what core could change.
    `.github/sync-products.json` after a release tag gets that release only by a local sync
    (`docs/runbooks/product-sync.md` §1) or by a dispatch; the runbook could say which to
    use for a product created from an older tag.
+
+## 2026-12-07 – syncing to v0.2.1
+
+8. **`Core sync` does not start on a public product repository** (core #307). On every pull
+   request, `core-sync.yml` (`pull_request_target`, core ADR-0064) ends in `startup_failure`:
+   GitHub restricts `pull_request_target` on public repositories unless the repository's
+   Actions policy allows it. The merge train then refuses every pull request into `develop`
+   ("no Core sync check run"), not only sync pull requests. formula-maker hits the same
+   (formula-maker#59). Core could name the setting in `bootstrap.md` and check it at init,
+   or move the check to a trigger that runs without the setting.
+   Outcome: on 2026-12-07 the maintainer allowed `pull_request_target` in the repository's
+   Actions policy (allowed events); `Core sync` then ran on #3 and the merge train merged it.
