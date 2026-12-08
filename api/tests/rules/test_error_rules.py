@@ -93,13 +93,14 @@ def test_GR_ERR_003_422_names_each_invalid_field_with_a_code(app: FastAPI, clien
     assert errors == [{"pointer": "/quantity", "code": "int_parsing", "detail": errors[0]["detail"]}]
 
 
-def test_GR_ERR_003_an_unparsable_body_is_a_422_problem(app: FastAPI, client: TestClient) -> None:
+def test_GR_ERR_003_an_unparsable_body_is_a_400_problem(app: FastAPI, client: TestClient) -> None:
+    """report-service's canon answers a body that is not well-formed JSON with 400 (spec 007, R6)."""
     routes(app)
     for content in (b"\x00\xff", b"{not json"):
         response = client.post(
             "/probe/validated", content=content, headers={"content-type": "application/json"}
         )
-        assert response.status_code == 422, content
+        assert response.status_code == 400, content
         assert response.headers["content-type"] == MEDIA_TYPE
         assert response.json()["errors"][0]["code"] == "json_invalid"
 

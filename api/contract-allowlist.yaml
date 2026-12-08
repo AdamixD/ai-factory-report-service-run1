@@ -1,0 +1,14 @@
+# Accepted differences between the exported schema and contracts/openapi.yaml (ADR-0050),
+# each a JSON pointer with its reason; reviewed with the pull request that adds it.
+# US-05 removes every entry below.
+- pointer: /components/securitySchemes
+  reason: >-
+    The canon declares OAuth2 client credentials with the roles as scopes (GR-AUTH-004, spec 007
+    FR-005); app/core/auth.py of core v0.2.1 exports `bearer` and must stay untouched until the
+    core v0.3.0 sync brings OIDC (US-05, research R2 of spec 007).
+- pointer: /paths/~1v1~1reports/post/security
+  reason: The operation's security follows app/core/auth.py until US-05 (see securitySchemes).
+- pointer: /paths/~1v1~1reports~1{id}/get/security
+  reason: The operation's security follows app/core/auth.py until US-05 (see securitySchemes).
+- pointer: /paths/~1v1~1reports~1{id}~1metadata/get/security
+  reason: The operation's security follows app/core/auth.py until US-05 (see securitySchemes).

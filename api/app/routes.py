@@ -9,5 +9,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from app.core.auth import current_principal
+from app.reports.router import router as reports
 
 v1 = APIRouter(prefix="/v1", dependencies=[Depends(current_principal)])
+
+v1.include_router(reports)

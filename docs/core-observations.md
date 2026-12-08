@@ -66,3 +66,29 @@ version it was seen on and what core could change.
     (`getFormulaSheet`) carries shares and masses as JSON numbers; core ADR-0051 and
     GR-API-001 require strings with a pattern, which report-service's contract uses. formula-maker
     has to move to strings before it calls report-service (its P4).
+
+## 2026-12-08 – building US-01 on the fastapi stack
+
+12. **A canon written by hand differs in form from what the stack exports.** Gate 1 compares
+    the canon with FastAPI's export after a small normalisation, so the canon of US-01 had to
+    take the stack's form where the meaning was equal: OpenAPI `3.1.0`, the stack's `Problem`
+    (`code`, a `ProblemError` component, nullable fields), named components for nested objects
+    (`Phase`, `Deviation`, `Supersession`), a nullable object as `anyOf [$ref, null]`, and the
+    path parameter on each operation. `af-derive-model` could derive the canon in that form
+    from the start (its contract rules), or gate 1 could normalise more of these forms.
+13. **The logical model has no 64-bit integer, and Squawk rejects `integer`**
+    (AdamixD/ai-factory-core#315). `db_checks` fails on `prefer-bigint-over-int` for every
+    `integer` column of the generated schema, so a product cannot keep an integer column
+    without a decision outside the model.
+14. **Core's default for malformed JSON is 422, a canon may say 400.** `app/core/problems.py`
+    and `tests/rules/test_error_rules.py` turn an unparsable body into 422; report-service's
+    canon (grilling round 1) declares 400, so both changed in the product. Core could choose
+    one status for all products or make it a stack setting.
+15. **A single-member `oneOf` with a discriminator has no direct Pydantic form.** With one
+    report type, `ReportRequest` exports the canon's `oneOf` through a JSON-schema hook that
+    calls Pydantic's generator; core's fastapi skill could show the pattern for a union that
+    starts with one member.
+16. **Starlette answers a declared oversize body in plain text.** A route's `max_body_size`
+    gives a problem document only for a streamed body; for a `Content-Length` over the limit
+    Starlette sends `text/plain` 413, so `create_app` checks the length first. The stack's
+    `create_app` could do this for every product (GR-ERR-003).

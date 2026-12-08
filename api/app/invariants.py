@@ -22,6 +22,16 @@ web's `src/domain/invariants.ts`:
 
 from __future__ import annotations
 
-from app.core.invariants import Check
+from pydantic import TypeAdapter
 
-INVARIANTS: dict[str, Check] = {}
+from app.core.invariants import Check, pydantic_check
+from app.reports.schemas import FORMAT_NOT_SUPPORTED, TYPE_NOT_SUPPORTED, ReportKind
+
+INVARIANTS: dict[str, Check] = {
+    # BR-04: the type and format of `ReportRequest` (the same annotated types), which refuse
+    # with the vector's codes as their Pydantic error types.
+    "report-type-format": pydantic_check(
+        TypeAdapter(ReportKind),
+        {TYPE_NOT_SUPPORTED: TYPE_NOT_SUPPORTED, FORMAT_NOT_SUPPORTED: FORMAT_NOT_SUPPORTED},
+    ),
+}

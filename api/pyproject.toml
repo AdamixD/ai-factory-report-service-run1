@@ -95,7 +95,7 @@ files = ["app", "scripts", "migrations", "tests"]
 exclude = ["^tests/rules/fixtures/"]
 
 [[tool.mypy.overrides]]
-module = ["schemathesis.*", "yaml.*", "jsonschema.*", "pg8000.*"]
+module = ["schemathesis.*", "yaml.*", "jsonschema.*", "pg8000.*", "weasyprint.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]
@@ -145,6 +145,15 @@ source_modules = ["app"]
 forbidden_modules = ["pg8000"]
 ignore_imports = ["app.core.db -> pg8000"]
 unmatched_ignore_imports_alerting = "none"  # db.py names the driver in its URL only
+
+[[tool.importlinter.contracts]]
+name = "Only app.reports.pdf knows the PDF engine (ADR-0001)"
+type = "forbidden"
+source_modules = ["app"]
+forbidden_modules = ["weasyprint"]
+ignore_imports = ["app.reports.pdf -> weasyprint"]
+unmatched_ignore_imports_alerting = "none"  # the rule fixtures have no reports slice
+allow_indirect_imports = true
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

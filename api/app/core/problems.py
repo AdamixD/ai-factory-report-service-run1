@@ -87,16 +87,17 @@ def problem(status: int, *, detail: str | None = None, **extra: object) -> JSONR
     return JSONResponse(body, status_code=status, media_type=MEDIA_TYPE)
 
 
-# FastAPI answers a body it cannot decode (not UTF-8) with this 400; like a JSON syntax error,
-# it is an invalid request, so it becomes the canon's 422 (ADR-0050).
+# FastAPI answers a body it cannot decode (not UTF-8) with this 400. report-service's canon
+# declares 400 for a body that is not well-formed JSON, so it stays a 400 problem, like a JSON
+# syntax error (spec 007, research R6).
 UNPARSABLE_BODY = "There was an error parsing the body"
+MALFORMED = {"pointer": "", "code": "json_invalid", "detail": "The body is not valid JSON."}
 
 
 async def _http_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, StarletteHTTPException)
     if exc.status_code == HTTPStatus.BAD_REQUEST and exc.detail == UNPARSABLE_BODY:
-        errors = [{"pointer": "", "code": "json_invalid", "detail": "The body is not valid JSON."}]
-        return problem(422, detail="The request is not valid.", errors=errors)
+        return problem(400, detail="The body is not valid JSON.", errors=[MALFORMED])
     detail = exc.detail if isinstance(exc.detail, str) else None
     response = problem(exc.status_code, detail=detail)
     for name, value in (exc.headers or {}).items():
@@ -106,6 +107,8 @@ async def _http_error(_: Request, exc: Exception) -> JSONResponse:
 
 async def _validation_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, RequestValidationError)
+    if any(error["type"] == "json_invalid" for error in exc.errors()):
+        return problem(400, detail="The body is not valid JSON.", errors=[MALFORMED])
     errors = [
         {
             "pointer": "/" + "/".join(str(part) for part in error["loc"][1:]),

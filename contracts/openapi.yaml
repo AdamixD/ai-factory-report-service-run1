@@ -1,4 +1,4 @@
-openapi: 3.1.1
+openapi: 3.1.0
 info:
   title: report-service API
   version: 0.1.0
@@ -56,10 +56,10 @@ paths:
         "422": { $ref: "#/components/responses/UnprocessableContent" }
         "500": { $ref: "#/components/responses/InternalServerError" }
   /v1/reports/{id}:
-    parameters:
-      - $ref: "#/components/parameters/ReportId"
     get:
       operationId: getReportFile
+      parameters:
+        - $ref: "#/components/parameters/ReportId"
       summary: The file of a report
       description: |
         The rendered file in the content type of the report's format. A report that does not
@@ -85,10 +85,10 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
   /v1/reports/{id}/metadata:
-    parameters:
-      - $ref: "#/components/parameters/ReportId"
     get:
       operationId: getReportMetadata
+      parameters:
+        - $ref: "#/components/parameters/ReportId"
       summary: The metadata of a report
       description: |
         The id, type, format, template version, creation and expiry times of a report. A report
@@ -172,25 +172,30 @@ components:
   schemas:
     Problem:
       type: object
-      description: RFC 9457 Problem Details.
+      description: |
+        RFC 9457 Problem Details, as the fastapi stack of ai-factory-core serves it for every
+        error. `code` names a refused domain rule (such as `report-not-found`); a 5xx body carries
+        only type, title, status and `trace_id` (core GR-ERR-004).
       required: [type, title, status]
       properties:
-        type: { type: string, format: uri-reference }
+        type: { type: string, description: "`about:blank` unless a problem type is defined." }
         title: { type: string }
-        status: { type: integer, minimum: 400, maximum: 599 }
-        detail: { type: string }
-        instance: { type: string, format: uri-reference }
-        trace_id: { type: string, description: "The trace id of the request (NFR-02); a 5xx body carries only type, title, status and this (core GR-ERR-004)." }
+        status: { type: integer }
+        detail: { type: [string, "null"] }
+        code: { type: [string, "null"], description: A stable kebab-case code of a refused domain rule. }
         errors:
-          type: array
-          description: One entry per invalid field.
-          items:
-            type: object
-            required: [pointer, code, detail]
-            properties:
-              pointer: { type: string, description: JSON Pointer to the invalid field of the request body. }
-              code: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", description: "A stable kebab-case code, such as the errorCode of an invariant vector." }
-              detail: { type: string }
+          type: [array, "null"]
+          description: One entry per invalid field of a 400 or 422 problem.
+          items: { $ref: "#/components/schemas/ProblemError" }
+        trace_id: { type: [string, "null"], description: The trace id of the request (NFR-02). }
+    ProblemError:
+      type: object
+      description: One invalid field; clients map `code`, never `detail`.
+      required: [pointer, code, detail]
+      properties:
+        pointer: { type: string, description: JSON Pointer to the invalid field of the request body. }
+        code: { type: string, description: "A stable code, such as the errorCode of an invariant vector (`report-format-not-supported`)." }
+        detail: { type: string }
     ReportType:
       type: string
       description: The report types of contract v1 (GLOSSARY report type); `bom` is planned (FR-13).
@@ -280,6 +285,36 @@ components:
         share: { $ref: "#/components/schemas/Share" }
         qs: { type: boolean, description: Quantum satis – the line takes the rest to 100 %. }
         mass: { $ref: "#/components/schemas/Mass" }
+    Phase:
+      type: object
+      description: One phase of the formula with its lines.
+      required: [letter, description, lines]
+      additionalProperties: false
+      properties:
+        letter: { $ref: "#/components/schemas/PhaseLetter" }
+        description: { type: string }
+        lines:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/SheetLine" }
+    Deviation:
+      type: object
+      description: An accepted deviation from an internal limit.
+      required: [inci, ingredientTotal, decidedBy, decidedAt]
+      additionalProperties: false
+      properties:
+        inci: { type: string, minLength: 1 }
+        ingredientTotal: { $ref: "#/components/schemas/Share" }
+        decidedBy: { $ref: "#/components/schemas/UserRef" }
+        decidedAt: { type: string, format: date-time }
+    Supersession:
+      type: object
+      description: The version that replaced a superseded one, and when.
+      required: [versionNumber, approvedAt]
+      additionalProperties: false
+      properties:
+        versionNumber: { type: integer, minimum: 1 }
+        approvedAt: { type: string, format: date-time }
     FormulaSheet:
       type: object
       description: |
@@ -296,41 +331,18 @@ components:
         batchSize: { $ref: "#/components/schemas/BatchSize" }
         supersededBy:
           description: The version that replaced a superseded one and when; null for the version in force.
-          oneOf:
+          anyOf:
+            - $ref: "#/components/schemas/Supersession"
             - type: "null"
-            - type: object
-              required: [versionNumber, approvedAt]
-              additionalProperties: false
-              properties:
-                versionNumber: { type: integer, minimum: 1 }
-                approvedAt: { type: string, format: date-time }
         phases:
           type: array
           minItems: 1
-          items:
-            type: object
-            required: [letter, description, lines]
-            additionalProperties: false
-            properties:
-              letter: { $ref: "#/components/schemas/PhaseLetter" }
-              description: { type: string }
-              lines:
-                type: array
-                minItems: 1
-                items: { $ref: "#/components/schemas/SheetLine" }
+          items: { $ref: "#/components/schemas/Phase" }
         totalShare: { $ref: "#/components/schemas/Share" }
         totalMass: { $ref: "#/components/schemas/Mass" }
         deviations:
           type: array
           description: The accepted deviations from an internal limit.
-          items:
-            type: object
-            required: [inci, ingredientTotal, decidedBy, decidedAt]
-            additionalProperties: false
-            properties:
-              inci: { type: string, minLength: 1 }
-              ingredientTotal: { $ref: "#/components/schemas/Share" }
-              decidedBy: { $ref: "#/components/schemas/UserRef" }
-              decidedAt: { type: string, format: date-time }
+          items: { $ref: "#/components/schemas/Deviation" }
         approvedBy: { $ref: "#/components/schemas/UserRef" }
         approvedAt: { type: string, format: date-time }

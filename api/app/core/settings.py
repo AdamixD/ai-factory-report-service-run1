@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     db_user: str = "postgres"
     db_password: SecretStr = SecretStr("")
 
+    # Reports (US-01): the owner of every report until US-05 enforces OIDC (BR-08), the
+    # retention period (BR-03) and the largest request body (NFR-03, 1 MB).
+    consumer_id: str = "local-dev"
+    report_retention_days: int = 30
+    max_body_bytes: int = 1_048_576
+
     # The list of upstreams; empty means `contracts/upstreams.yaml` of the repository.
     upstreams_file: str = ""
 

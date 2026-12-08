@@ -1,0 +1,64 @@
+{#- Formula sheet, template 1.0.0 (app/reports/templates.py). Fictitious data only in tests (NFR-04). -#}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formula sheet {{ sheet.formula_number }} v{{ sheet.version_number }}</title>
+<style>
+  @page { size: A4; margin: 15mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; } }
+  body { font-family: sans-serif; font-size: 9pt; color: #111; }
+  h1 { font-size: 14pt; margin: 0 0 4mm; }
+  .meta { margin-bottom: 4mm; }
+  .meta td { padding: 0 6mm 1mm 0; }
+  .notice { border: 1px solid #b00; color: #b00; padding: 2mm; margin-bottom: 4mm; }
+  table.lines { width: 100%; border-collapse: collapse; margin-bottom: 4mm; }
+  table.lines th, table.lines td { border: 1px solid #999; padding: 1mm 1.5mm; vertical-align: top; }
+  table.lines th { background: #eee; text-align: left; }
+  .num { text-align: right; white-space: nowrap; }
+  h2 { font-size: 11pt; margin: 4mm 0 2mm; }
+</style>
+</head>
+<body>
+<h1>Formula sheet {{ sheet.formula_number }} – {{ sheet.formula_name }}</h1>
+<table class="meta">
+  <tr><td>Version</td><td>{{ sheet.version_number }}</td><td>Product type</td><td>{{ sheet.product_type }}</td></tr>
+  <tr><td>Batch size</td><td>{{ sheet.batch_size | decimal }} g</td><td>Approved</td><td>{{ sheet.approved_by.name }}, {{ sheet.approved_at | moment }}</td></tr>
+</table>
+{% if sheet.superseded_by is not none %}
+<p class="notice">Superseded by version {{ sheet.superseded_by.version_number }}, approved {{ sheet.superseded_by.approved_at | moment }}.</p>
+{% endif %}
+<table class="lines">
+  <thead>
+    <tr><th>Phase</th><th>Code</th><th>Trade name</th><th>INCI</th><th class="num">Share %</th><th class="num">Mass g</th></tr>
+  </thead>
+  <tbody>
+  {% for phase in sheet.phases %}
+    {% for line in phase.lines %}
+    <tr>
+      <td>{% if loop.first %}{{ phase.letter }}{% if phase.description %} – {{ phase.description }}{% endif %}{% endif %}</td>
+      <td>{{ line.raw_material_code }}</td>
+      <td>{{ line.trade_name }}</td>
+      <td>{{ line.inci_names | join("; ") }}</td>
+      <td class="num">{% if line.qs %}q.s. {% endif %}{{ line.share | decimal }}</td>
+      <td class="num">{{ line.mass | decimal }}</td>
+    </tr>
+    {% endfor %}
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><th colspan="4">Total</th><th class="num">{{ sheet.total_share | decimal }}</th><th class="num">{{ sheet.total_mass | decimal }}</th></tr>
+  </tfoot>
+</table>
+{% if sheet.deviations %}
+<h2>Accepted deviations</h2>
+<table class="lines">
+  <thead><tr><th>INCI</th><th class="num">Ingredient total %</th><th>Decided by</th><th>Decided at</th></tr></thead>
+  <tbody>
+  {% for deviation in sheet.deviations %}
+    <tr><td>{{ deviation.inci }}</td><td class="num">{{ deviation.ingredient_total | decimal }}</td><td>{{ deviation.decided_by.name }}</td><td>{{ deviation.decided_at | moment }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+</body>
+</html>
