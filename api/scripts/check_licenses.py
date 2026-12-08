@@ -72,6 +72,21 @@ EXCEPTIONS: dict[str, tuple[str, str]] = {
         "file-level copyleft "
         "(https://github.com/certifi/python-certifi/blob/master/LICENSE)",
     ),
+    "pillow==13.0.0": (
+        "MIT-CMU",
+        "Image library required by WeasyPrint (ADR-0001); MIT-CMU is an OSI-approved permissive licence "
+        "of the HPND family (https://github.com/python-pillow/Pillow/blob/13.0.0/LICENSE, "
+        "https://spdx.org/licenses/MIT-CMU.html); accepted by the PO/maintainer proxy (coordinator, "
+        "2026-12-08); approval for a given organisation stays with its legal policy (ADR-0024)",
+    ),
+    "pyphen==0.19.0": (
+        "MPL-1.1",
+        "Hyphenation, a hard dependency of WeasyPrint (ADR-0001); tri-licensed GPL-2.0-or-later OR "
+        "LGPL-2.1-or-later OR MPL-1.1 (package metadata License-Expression; "
+        "https://github.com/Kozea/Pyphen/blob/0.19.0/LICENSE), taken under MPL-1.1, file-level copyleft; "
+        "used unmodified and not redistributed in modified form; accepted by the PO/maintainer proxy "
+        "(coordinator, 2026-12-08); approval for a given organisation stays with its legal policy (ADR-0024)",
+    ),
 }
 
 API = Path(__file__).resolve().parents[1]

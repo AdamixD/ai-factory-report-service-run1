@@ -9,7 +9,7 @@ quickstart.md
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `jinja2==3.1.6` and `weasyprint==70.0` to `api/pyproject.toml` and `api/uv.lock`
+- [x] T001 Add `jinja2==3.1.6` and `weasyprint==70.0` to `api/pyproject.toml` and `api/uv.lock`
   (ADR-0001), and the reviewed licence exceptions for pillow and pyphen in
   `api/scripts/check_licenses.py` (research R7)
 - [x] T002 [P] Add an import-linter contract "only app.reports.pdf imports weasyprint" in
