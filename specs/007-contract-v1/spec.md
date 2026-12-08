@@ -25,7 +25,7 @@ Feature grilling of US-01, answered by the coordinator session as the maintainer
 - Q: Which version does the contract carry? → A: `info.version` 0.1.0 with paths under `/v1`: 0.x until the backend is accepted; `/v1` is the major path of NFR-05.
 - Q: How is security declared? → A: An `oauth2` client-credentials scheme whose scopes are the role names `Report.Writer` and `Report.Reader` (core GR-AUTH-004, planned in core #303); create needs `Report.Writer`, both reads `Report.Reader`. The token URL is the identity provider's per environment. Every operation declares it now; enforcement comes with US-05.
 - Q: Which invariant vectors? → A: One, `report-type-format` (BR-04): the supported pairs of type and format, with the codes `report-type-not-supported` and `report-format-not-supported`. No other business rule maps an input to valid or invalid.
-- Q: Can the contract merge before the backend? → A: No. CI `API database` needs migrations equal to `schema.sql` and an application that serves every canon operation; weakening the gates was rejected. US-01 therefore delivers the migration and the three operations, with PDF and CSV rendering and storage (US-02 and US-03 absorbed; coordinator as the maintainer's proxy, round 2). It merges only after the maintainer decides ADR-0001.
+- Q: Can the contract merge before the backend? → A: No. CI `API database` needs migrations equal to `schema.sql` and an application that serves every canon operation; weakening the gates was rejected. US-01 therefore delivers the migration and the three operations, with PDF and CSV rendering and storage (US-02 and US-03 absorbed; coordinator as the maintainer's proxy, round 2). It merges only after the maintainer decides ADR-0001 (accepted on 2026-12-07 in #8).
 - Q: Which tables? → A: One, `report`: id, consumer, type, format, template version, content (base64), content size, creation and expiry times. Templates live in the repository and are not stored.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -134,7 +134,7 @@ A consumer developer learns from the contract which credentials and role each op
 | FR-01, FR-02, FR-03, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10 | `docs/requirements/requirements.md` | the operations, formats, retention, ownership and security |
 | NFR-03, NFR-04, NFR-05 | `docs/requirements/requirements.md` | body limit, fictitious data, versioned contract |
 | BR-01–BR-08 | `docs/domain-model.md` | ownership, template versions, retention, type and format pairs |
-| ADR-0001 | `docs/adr/ADR-0001-render-pdf-with-weasyprint.md` (proposed) | PDF rendered from HTML templates |
+| ADR-0001 | `docs/adr/ADR-0001-render-pdf-with-weasyprint.md` (accepted 2026-12-07) | PDF rendered from HTML templates |
 | SRC-01@v1 | §Wymagania (szkic), §Kontrakty z innymi produktami | the original request for the service and its contracts |
 | core ADR-0051, GR-AUTH-003, GR-AUTH-004 (core #303) | ai-factory-core v0.2.1; #303 in progress | decimals as strings; OIDC only; roles as client-credentials scopes |
 | AdamixD/ai-factory-core#309 | opened 2026-12-07 | the missing binary type of the logical model |

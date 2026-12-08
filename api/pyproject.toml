@@ -18,6 +18,8 @@ dependencies = [
     # OTEL_EXPORTER_OTLP_ENDPOINT turn the exporters on (sections/tech.md).
     "opentelemetry-sdk==1.46.1",
     "opentelemetry-exporter-otlp-proto-http==1.46.1",
+    "jinja2==3.1.6",  # BSD-3-Clause; report templates (ADR-0001)
+    "weasyprint==70.0",  # BSD-3-Clause; PDF from the HTML templates (ADR-0001), needs Pango
 ]
 
 [dependency-groups]

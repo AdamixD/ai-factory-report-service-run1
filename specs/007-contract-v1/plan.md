@@ -1,144 +1,143 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Report API v1 for the formula sheet
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/7-contract-v1-v2` (rebased `feat/7-contract-v1`) | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/007-contract-v1/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+US-01 (#7) delivers contract v1 (`contracts/openapi.yaml` 0.1.0), the logical data model with
+its DDL, and the backend that serves it: the baseline migration from
+`docs/generated/schema.sql` and the slice `api/app/reports/` with `createReport`,
+`getReportFile` and `getReportMetadata`. A report is rendered synchronously from a template
+kept in the repository – PDF from a Jinja2 HTML template through WeasyPrint (ADR-0001), CSV
+through the standard `csv` module with a header row – stored as base64 in `report.content`
+for 30 days and served only to its consumer (`local-dev` until US-05). The rule of type and
+format pairs (BR-04) is the vector `report-type-format`, enforced by the request schema and
+registered in `api/app/invariants.py`. Research: [research.md](research.md).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3.14 (`api/.python-version`), uv
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: FastAPI 0.165.2, Pydantic 2.14, SQLAlchemy 2.1, Alembic; new:
+Jinja2 3.1.6 and WeasyPrint 70.0 (ADR-0001), with the licence exceptions of R7
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: PostgreSQL 16, one table `report` (`docs/data-model.md`); the file as base64
+`text` until core offers a binary type (AdamixD/ai-factory-core#309)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: pytest (service and rendering tests without a database; repository and
+end-to-end tests marked `db`), the invariant vector runner, contract gates 1–3 (oasdiff,
+Schemathesis), `scripts.db_checks`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Linux container (core US-26 builds the image); macOS for development
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: web service (backend only; `api/`)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: NFR-01 – p95 under 3 s for a formula-sheet PDF of at most 5 pages
+(the load test is a later item; a test bounds one render)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: body ≤ 1 MB (NFR-03, 413 before parsing); JSON logs with the trace id
+(NFR-02); fictitious data only in tests (NFR-04); `api/app/core/auth.py` untouched
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: three operations, one table, two templates
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Principle | Status |
+|---|---|
+| I. Spec-Driven | Pass – spec, plan and tasks in `specs/007-contract-v1/`; branch `feat/7-…` from `develop`; `## Sources` filled |
+| II. Specs are history, `docs/` the living state | Pass – `docs/tech.md` (WeasyPrint, macOS library path), `docs/data-model.md` and the roadmap change in the same pull request |
+| III. Stable identifiers | Pass – FR-01…FR-10, NFR-01…NFR-05, BR-01…BR-08, ADR-0001 cited, none reused |
+| IV. Sources are evidence | Pass – SRC-01@v1 cited, not edited |
+| V. Stages and gates | Pass – stage P3; the P4 gate (data model, canon) is this item |
+| VI. One API canon | Pass – `contracts/openapi.yaml` is the only canon; no draft under `specs/007-contract-v1/contracts/` (the canon is new in this feature and is its own draft) |
+| VII. Core-managed layers | Pass – no managed file changes (`.github/workflows/fastapi.yml`, `api/compose.yaml`, `scripts/`); `api/app/core/auth.py` untouched |
+| VIII. Decisions recorded | Pass – ADR-0001 accepted; licence exceptions recorded with evidence (R7) |
+
+Re-check after design: no violation; Complexity Tracking stays empty.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/007-contract-v1/
+├── spec.md
+├── plan.md          this file
+├── research.md      decisions R1–R9
+├── data-model.md    pointer to docs/data-model.md and the request types
+├── quickstart.md    how to run and check the feature
+├── checklists/requirements.md
+├── tasks.md         /speckit-tasks
+└── review.md        af-code-review
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
+contracts/openapi.yaml            canon 0.1.0 (adjusted only where R3 says)
+tests/vectors/report-type-format.json
 api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+├── pyproject.toml, uv.lock       + jinja2, weasyprint; import-linter: only app.reports.pdf imports weasyprint
+├── migrations/versions/0001_baseline.py   frozen copy of docs/generated/schema.sql
+├── scripts/check_licenses.py     EXCEPTIONS for pillow and pyphen (R7)
+├── contract-allowlist.yaml       security of the three operations until US-05 (R2)
+├── app/
+│   ├── main.py                   413 by Content-Length (R4); export without FastAPI's unused 422 (R5)
+│   ├── core/problems.py          malformed JSON → 400 (R6)
+│   ├── core/settings.py          report_retention_days, consumer_id (local-dev), max_body_bytes
+│   ├── routes.py                 includes the reports router
+│   ├── invariants.py             report-type-format → pydantic_check(ReportKind)
+│   └── reports/
+│       ├── router.py             three operations, 415 dependency, Location, Content-Disposition
+│       ├── schemas.py            canon schemas (ReportRequest, FormulaSheet, ReportMetadata, …)
+│       ├── service.py            ReportService: render, store, read with 404 rules
+│       ├── repository.py         insert, get by id and consumer before expiry
+│       ├── models.py             Report (table report, constraint names of schema.sql)
+│       ├── templates.py          template registry: (type, format) → version and renderer
+│       ├── csv_render.py         CSV of the formula sheet
+│       ├── pdf.py                the only WeasyPrint import: HTML → PDF
+│       └── templates/formula-sheet.html.j2
+└── tests/
+    ├── test_reports_service.py, test_reports_render.py   no database
+    └── test_reports_api.py                                marked db: end to end
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one domain slice `api/app/reports/` by the stack's conventions
+(`docs/structure.md`, "Stack fastapi"); rendering lives in the slice behind the service, with
+WeasyPrint isolated in one module.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
-
+No violations.
 
 ## Stack fastapi (`api/`)
 
-<!--
-  ACTION REQUIRED when the feature changes the backend; otherwise replace this
-  section with: Not affected – <reason>.
-  Conventions: docs/tech.md and docs/structure.md, section "Stack fastapi";
-  ai-factory-core ADR-0024, ADR-0050, ADR-0055. Each item names the concrete files.
--->
-
-- **Contract**: the operations of `contracts/openapi.yaml` this feature implements or
-  changes (method, path, `operationId`, statuses); a change to the canon also changes
-  the draft in `specs/<feature>/contracts/` and is named in this spec (canon check,
-  ADR-0050). Fixed-precision decimals are strings with a pattern (ADR-0051).
-- **Domain slice**: `api/app/<domain>/` – `router.py` (validation and mapping only),
-  `schemas.py` (Pydantic classes named like the canon's schemas), `service.py` (rules,
-  transaction, `DomainError` codes), `repository.py` (the only queries), `models.py`
-  (SQLAlchemy typed models); the router included in `api/app/routes.py`.
-- **Data**: the tables and columns from `docs/data-model.md`; the migration (the
-  baseline from `docs/generated/schema.sql` first, then autogenerated and corrected);
-  after production, the expand/contract steps and any narrowing check (ADR-0039).
-- **Upstreams**: each upstream the feature calls, its entry in
-  `contracts/upstreams.yaml` (mode, `in-idp`, secret names) and its client in
-  `api/app/integrations/<upstream>/` (ADR-0049).
-- **Tests**: service and repository tests (repository ones marked `db`, on PostgreSQL);
-  the contract gates (structure, compatibility, behaviour) and the schema comparison run
-  in CI job `API database`.
-- **Checks**: `uv run ruff check --ignore-noqa .`, `uv run mypy`, `uv run lint-imports`,
-  `uv run pytest`, `uv run python -m scripts.db_checks` in `api/` (CI `API lint`,
-  `API test`, `API database`).
+- **Contract**: `contracts/openapi.yaml` 0.1.0 –
+  `POST /v1/reports` `createReport` (201 with `Location`; 400, 401, 403, 413, 415, 422, 500),
+  `GET /v1/reports/{id}` `getReportFile` (200 `application/pdf` or `text/csv` with
+  `Content-Disposition`; 401, 403, 404) and `GET /v1/reports/{id}/metadata`
+  `getReportMetadata` (200 `ReportMetadata`; 401, 403, 404). Decimals (`Share`, `Mass`,
+  `BatchSize`) are strings with the canon's patterns through `DecimalString` (ADR-0051).
+  The canon changes only to match what the stack exports where the meaning is equal (R3).
+- **Domain slice**: `api/app/reports/` – `router.py` validates, sets `Location` and
+  `Content-Disposition` and maps; `schemas.py` names its classes and type aliases like the
+  canon's schemas; `service.py` (`ReportService`) renders, sets `created_at`/`expires_at`
+  and the consumer, stores, and refuses with `DomainError("report-not-found", …, 404)`;
+  `repository.py` holds the queries; `models.py` the `Report` model. Included in
+  `api/app/routes.py` under `/v1` behind `current_principal`.
+- **Data**: table `report` of `docs/data-model.md`; migration `0001_baseline.py` from
+  `uv run python -m scripts.baseline_migration`; no model change.
+- **Upstreams**: none – formula-maker calls this service, not the reverse;
+  `contracts/upstreams.yaml` is not needed.
+- **Tests**: service and rendering tests without a database; repository and end-to-end tests
+  marked `db` on the PostgreSQL of `api/compose.yaml`; the vector `report-type-format` through
+  `tests/test_invariants.py`; contract gates 1–3 and the schema comparison (CI `API database`).
+- **Checks**: `uv run ruff check --ignore-noqa .`, `uv run ruff format --check .`,
+  `uv run mypy`, `uv run lint-imports`, `uv run python -m scripts.check_licenses`,
+  `uv run pytest`, `uv run python -m scripts.db_checks`, `uv run python -m scripts.gates all`
+  in `api/` (CI `API lint`, `API test`, `API database`). WeasyPrint needs Pango at run time:
+  on the CI runner from the image, on macOS `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib`.
