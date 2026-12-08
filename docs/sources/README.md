@@ -18,3 +18,4 @@ files by hand.
 
 | ID | Version | Title | File | Lang | SHA-256 | Status | Supersedes | Received |
 |---|---|---|---|---|---|---|---|---|
+| SRC-01 | v1 | ai-factory-report-service | SRC-01-product-hub-draft/v1/original.md | mixed | 4ee1607d43932428fcffefa2a2549e366ebe54ce584668f4bbd41e381f9addd0 | current | – | 2026-12-07 |
