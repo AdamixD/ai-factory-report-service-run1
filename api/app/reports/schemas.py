@@ -86,7 +86,7 @@ def _json_number(value: object) -> object:
     return value
 
 
-Version = Annotated[int, BeforeValidator(_json_number), Field(ge=1)]
+Version = Annotated[int, Field(ge=1), BeforeValidator(_json_number)]
 Flag = Annotated[bool, Strict()]
 
 

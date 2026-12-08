@@ -115,6 +115,12 @@ def test_malformed_json_is_a_400(api: TestClient) -> None:
     assert response.headers["content-type"] == PROBLEM
 
 
+def test_a_json_media_type_with_a_suffix_is_accepted(api: TestClient) -> None:
+    body = json.dumps(request("csv")).encode()
+    response = api.post("/v1/reports", content=body, headers={"content-type": "application/vnd.report+json"})
+    assert response.status_code == 201
+
+
 def test_a_body_that_is_not_json_is_a_415(api: TestClient) -> None:
     response = api.post("/v1/reports", content=b"type=formula-sheet", headers={"content-type": "text/plain"})
     assert response.status_code == 415

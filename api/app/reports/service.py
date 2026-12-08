@@ -25,6 +25,8 @@ from app.reports.templates import TEMPLATES
 
 logger = logging.getLogger(__name__)
 NOT_FOUND = "report-not-found"
+RETENTION = datetime.timedelta(days=30)
+"""BR-03: a report expires 30 days after its creation; a rule, not a setting."""
 
 
 def utc_now() -> datetime.datetime:
@@ -71,7 +73,8 @@ class ReportService:
         try:
             content = template.render(request.data)
         except Exception:
-            logger.exception(
+            # The app-wide handler logs the traceback once; this entry names the report (R1-11).
+            logger.error(
                 "report_rendering_failed", extra={"report_type": report_type, "report_format": request.format}
             )
             raise
@@ -85,7 +88,7 @@ class ReportService:
             content=base64.b64encode(content).decode("ascii"),
             content_size=len(content),
             created_at=created_at,
-            expires_at=created_at + datetime.timedelta(days=self.settings.report_retention_days),
+            expires_at=created_at + RETENTION,
         )
         repository.add(self.session, report)
         self.session.commit()
@@ -119,7 +122,7 @@ class ReportService:
         try:
             content = base64.b64decode(report.content, validate=True)
         except binascii.Error:
-            logger.exception("report_content_corrupt", extra={"report_id": str(report.id)})
+            logger.error("report_content_corrupt", extra={"report_id": str(report.id)})
             raise
         return ReportFile(
             content=content,

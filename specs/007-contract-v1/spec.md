@@ -30,7 +30,7 @@ Feature grilling of US-01, answered by the coordinator session as the maintainer
 
 ## User Scenarios & Testing *(mandatory)*
 
-The users of this feature are the developers of consumer products (formula-maker first) and of this service: they build against the contract before the backend exists.
+The users of this feature are the developers of consumer products (formula-maker first) and of this service: they build against the contract and call the service that implements it.
 
 ### User Story 1 - Create a formula sheet report (Priority: P1)
 
@@ -38,7 +38,7 @@ A consumer sends the formula sheet data of an approved formula version, names th
 
 **Why this priority**: It is the one operation that produces value; the reads only return what it made (FR-01, FR-05).
 
-**Independent Test**: Validate a sample request and response against `contracts/openapi.yaml`; the request passes the `formula-sheet` schema and the 201 response matches the metadata schema.
+**Independent Test**: Validate a sample request and response against `contracts/openapi.yaml`; the request passes the `formula-sheet` schema and the 201 response matches the metadata schema; posting it to the service returns that response (quickstart scenarios 1–4, gate 3).
 
 **Acceptance Scenarios**:
 
@@ -54,7 +54,7 @@ The consumer that created a report downloads its file, or reads its metadata, un
 
 **Why this priority**: Without the reads a created report is useless, but they depend on creation (FR-02, FR-03).
 
-**Independent Test**: The contract declares `GET /v1/reports/{id}` with `application/pdf` and `text/csv` responses and `GET /v1/reports/{id}/metadata` with the metadata schema, each with 404.
+**Independent Test**: The contract declares `GET /v1/reports/{id}` with `application/pdf` and `text/csv` responses and `GET /v1/reports/{id}/metadata` with the metadata schema, each with 404; the service serves a created report's file and metadata and answers 404 for an unknown, foreign or expired one (quickstart scenario 5).
 
 **Acceptance Scenarios**:
 
@@ -132,7 +132,8 @@ A consumer developer learns from the contract which credentials and role each op
 | #7 | US-01 issue, 2026-12-07 | scope of the feature |
 | E1, US-01 | `docs/roadmap.md` | the item and its place in the epic |
 | FR-01, FR-02, FR-03, FR-05, FR-06, FR-07, FR-08, FR-09, FR-10 | `docs/requirements/requirements.md` | the operations, formats, retention, ownership and security |
-| NFR-03, NFR-04, NFR-05 | `docs/requirements/requirements.md` | body limit, fictitious data, versioned contract |
+| FR-04, FR-13 | `docs/requirements/requirements.md` | templates recorded per report; the planned `bom` type |
+| NFR-01, NFR-02, NFR-03, NFR-04, NFR-05 | `docs/requirements/requirements.md` | render time, trace id in logs, body limit, fictitious data, versioned contract |
 | BR-01–BR-08 | `docs/domain-model.md` | ownership, template versions, retention, type and format pairs |
 | ADR-0001 | `docs/adr/ADR-0001-render-pdf-with-weasyprint.md` (accepted 2026-12-07) | PDF rendered from HTML templates |
 | SRC-01@v1 | §Wymagania (szkic), §Kontrakty z innymi produktami | the original request for the service and its contracts |

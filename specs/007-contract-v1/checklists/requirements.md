@@ -31,7 +31,7 @@
 
 ## Notes
 
-- The deliverable of this feature is an API contract and a data model, so the spec names
+- The deliverable of this feature is an API contract, a data model and the service that implements them (widened 2026-12-07), so the spec names
   OpenAPI, JSON Schema and problem+json: they are the product here, not an implementation choice.
 - Clarify (2026-12-07): the coverage scan found no open decision beyond the twelve answered in
   feature grilling (`## Clarifications`); no question was asked.

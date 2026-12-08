@@ -72,7 +72,7 @@ def create_app() -> FastAPI:
         # through the route's `max_body_size` (NFR-03, research R4 of spec 007).
         length = request.headers.get("content-length", "")
         if length.isdigit() and int(length) > settings.max_body_bytes:
-            return problems.problem(413, detail="The body is larger than 1 MB.")
+            return problems.problem(413, detail=f"The body is larger than {settings.max_body_bytes} bytes.")
         return await call_next(request)
 
     @app.get("/health", include_in_schema=False)

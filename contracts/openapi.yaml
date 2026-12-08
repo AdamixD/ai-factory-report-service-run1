@@ -29,7 +29,7 @@ paths:
         current template of its type and format, stores it for 30 days and answers its metadata.
         A request whose data are invalid or whose rendering fails creates no report.
       tags: [reports]
-      x-fr: [FR-01, FR-04, FR-05, FR-06, FR-07]
+      x-fr: [FR-01, FR-04, FR-05, FR-06, FR-07, FR-10]
       security:
         - oauth2: [Report.Writer]
       requestBody:
@@ -65,7 +65,7 @@ paths:
         The rendered file in the content type of the report's format. A report that does not
         exist, has expired or belongs to another consumer answers 404 (FR-08, FR-09, BR-01, BR-07).
       tags: [reports]
-      x-fr: [FR-02, FR-08, FR-09]
+      x-fr: [FR-02, FR-08, FR-09, FR-10]
       security:
         - oauth2: [Report.Reader]
       responses:
@@ -94,7 +94,7 @@ paths:
         The id, type, format, template version, creation and expiry times of a report. A report
         that does not exist, has expired or belongs to another consumer answers 404.
       tags: [reports]
-      x-fr: [FR-03, FR-08, FR-09]
+      x-fr: [FR-03, FR-08, FR-09, FR-10]
       security:
         - oauth2: [Report.Reader]
       responses:

@@ -44,6 +44,14 @@ def test_the_csv_is_utf8_with_a_header_and_one_row_per_line() -> None:
     assert dict(zip(HEADER, rows[3], strict=True))["inci_names"] == "Cetearyl Alcohol; Ceteareth-20"
 
 
+def test_a_superseded_version_renders_in_both_formats() -> None:
+    sheet = FormulaSheet.model_validate(
+        {**SHEET, "supersededBy": {"versionNumber": 4, "approvedAt": "2026-12-05T08:00:00Z"}}
+    )
+    for report_format in ReportFormat:
+        assert TEMPLATES[ReportType.FORMULA_SHEET, report_format].render(sheet)
+
+
 def test_a_cell_that_starts_like_a_formula_is_neutralised() -> None:
     content = TEMPLATES[ReportType.FORMULA_SHEET, ReportFormat.CSV].render(SAMPLE).decode("utf-8")
     rows = list(csv.reader(io.StringIO(content)))
