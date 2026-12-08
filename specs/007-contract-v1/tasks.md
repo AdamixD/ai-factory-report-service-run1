@@ -12,34 +12,34 @@ quickstart.md
 - [ ] T001 Add `jinja2==3.1.6` and `weasyprint==70.0` to `api/pyproject.toml` and `api/uv.lock`
   (ADR-0001), and the reviewed licence exceptions for pillow and pyphen in
   `api/scripts/check_licenses.py` (research R7)
-- [ ] T002 [P] Add an import-linter contract "only app.reports.pdf imports weasyprint" in
+- [x] T002 [P] Add an import-linter contract "only app.reports.pdf imports weasyprint" in
   `api/pyproject.toml` (research R8)
-- [ ] T003 [P] Record WeasyPrint's system libraries and the macOS library path in
+- [x] T003 [P] Record WeasyPrint's system libraries and the macOS library path in
   `docs/tech.md`, section "Stack fastapi" (research R9)
 
 ## Phase 2: Foundational
 
-- [ ] T004 Generate the baseline migration `api/migrations/versions/0001_baseline.py` with
+- [x] T004 Generate the baseline migration `api/migrations/versions/0001_baseline.py` with
   `uv run python -m scripts.baseline_migration` from `docs/generated/schema.sql`
-- [ ] T005 Write the `Report` model in `api/app/reports/models.py` with every column of
+- [x] T005 Write the `Report` model in `api/app/reports/models.py` with every column of
   data-model.md `Report.id`, `Report.consumer_id`, `Report.report_type`,
   `Report.report_format`, `Report.template_version`, `Report.content`,
   `Report.content_size`, `Report.created_at`, `Report.expires_at` and the constraint names of
   `docs/generated/schema.sql`; `uv run python -m scripts.db_checks` passes
-- [ ] T006 Add `consumer_id` (`local-dev`, BR-08; data-model.md `Report.consumer_id`),
+- [x] T006 Add `consumer_id` (`local-dev`, BR-08; data-model.md `Report.consumer_id`),
   `report_retention_days` (30; data-model.md `Report.expires_at`) and `max_body_bytes`
   (1 048 576) to `api/app/core/settings.py`
-- [ ] T007 Map malformed JSON and a non-UTF-8 body to 400 in `api/app/core/problems.py`
+- [x] T007 Map malformed JSON and a non-UTF-8 body to 400 in `api/app/core/problems.py`
   (research R6)
-- [ ] T008 In `api/app/main.py`: 413 problem when `Content-Length` exceeds `max_body_bytes`
+- [x] T008 In `api/app/main.py`: 413 problem when `Content-Length` exceeds `max_body_bytes`
   (R4), and drop FastAPI's automatic 422 from operations that did not declare it (R5)
-- [ ] T009 Write the canon's schemas in `api/app/reports/schemas.py`: `ReportFormat`,
+- [x] T009 Write the canon's schemas in `api/app/reports/schemas.py`: `ReportFormat`,
   `ReportType`, `TemplateVersion`, `Share`, `Mass`, `BatchSize`, `FormulaNumber`,
   `PhaseLetter`, `ProductType`, `UserRef`, `SheetLine`, `FormulaSheet`,
   `FormulaSheetReportRequest`, `ReportRequest` (canon `oneOf` with discriminator) and
   `ReportMetadata`; type and format errors carry the codes `report-type-not-supported` and
   `report-format-not-supported` (research R3, R6)
-- [ ] T010 Register `report-type-format` in `api/app/invariants.py` with `pydantic_check` over
+- [x] T010 Register `report-type-format` in `api/app/invariants.py` with `pydantic_check` over
   the request's type and format types; `uv run pytest tests/test_invariants.py` passes
 
 **Checkpoint**: migration, model, schemas and the vector are in place.
@@ -50,24 +50,24 @@ quickstart.md
 with metadata and `Location`.
 **Independent test**: quickstart scenarios 1–4.
 
-- [ ] T011 [P] [US1] Template registry with versions `1.0.0` in
+- [x] T011 [P] [US1] Template registry with versions `1.0.0` in
   `api/app/reports/templates.py` (data-model.md `Report.template_version`; FR-04)
-- [ ] T012 [P] [US1] HTML template `api/app/reports/templates/formula-sheet.html.j2` and the
+- [x] T012 [P] [US1] HTML template `api/app/reports/templates/formula-sheet.html.j2` and the
   WeasyPrint wrapper `api/app/reports/pdf.py` (lazy import; FR-06, ADR-0001)
-- [ ] T013 [P] [US1] CSV renderer `api/app/reports/csv_render.py`: UTF-8, header row, one row
+- [x] T013 [P] [US1] CSV renderer `api/app/reports/csv_render.py`: UTF-8, header row, one row
   per formula line, formula-injection guard (FR-07, research R8)
-- [ ] T014 [US1] Repository insert in `api/app/reports/repository.py`
-- [ ] T015 [US1] `ReportService.create` in `api/app/reports/service.py`: render with the
+- [x] T014 [US1] Repository insert in `api/app/reports/repository.py`
+- [x] T015 [US1] `ReportService.create` in `api/app/reports/service.py`: render with the
   current template, `id` = uuid4, `content` = base64 and `content_size` (data-model.md
   `Report.content`, `Report.content_size`), `expires_at` = `created_at` + 30 days
   (data-model.md `Report.expires_at`), consumer from settings; a rendering failure is logged
   and re-raised (500)
-- [ ] T016 [US1] `createReport` in `api/app/reports/router.py` with the 415 dependency,
+- [x] T016 [US1] `createReport` in `api/app/reports/router.py` with the 415 dependency,
   `max_body_size`, 201 and `Location`; include the router in `api/app/routes.py`
-- [ ] T017 [P] [US1] Rendering tests without a database in
+- [x] T017 [P] [US1] Rendering tests without a database in
   `api/tests/test_reports_render.py` (PDF starts with `%PDF`, CSV header and rows, injection
   guard)
-- [ ] T018 [US1] End-to-end tests marked `db` for create, 400, 413, 415, 422 codes in
+- [x] T018 [US1] End-to-end tests marked `db` for create, 400, 413, 415, 422 codes in
   `api/tests/test_reports_api.py`
 
 ## Phase 4: User Story 2 – Retrieve the file and the metadata (P2)
@@ -75,14 +75,14 @@ with metadata and `Location`.
 **Goal**: the consumer reads its report's file and metadata until it expires.
 **Independent test**: quickstart scenario 5.
 
-- [ ] T019 [US2] Repository read by id and consumer before expiry in
+- [x] T019 [US2] Repository read by id and consumer before expiry in
   `api/app/reports/repository.py` (data-model.md `Report.consumer_id`, `Report.expires_at`;
   BR-01, BR-07)
-- [ ] T020 [US2] `ReportService.get` in `api/app/reports/service.py`: non-UUID, unknown,
+- [x] T020 [US2] `ReportService.get` in `api/app/reports/service.py`: non-UUID, unknown,
   foreign or expired → `DomainError("report-not-found", …, 404)` (FR-08, FR-09)
-- [ ] T021 [US2] `getReportFile` (content type of the format, `Content-Disposition`) and
+- [x] T021 [US2] `getReportFile` (content type of the format, `Content-Disposition`) and
   `getReportMetadata` in `api/app/reports/router.py`
-- [ ] T022 [US2] Service tests without a database in `api/tests/test_reports_service.py` and
+- [x] T022 [US2] Service tests without a database in `api/tests/test_reports_service.py` and
   end-to-end read tests marked `db` (404 for each case) in `api/tests/test_reports_api.py`
 
 ## Phase 5: User Story 3 – Security and errors in the contract (P3)
@@ -91,16 +91,16 @@ with metadata and `Location`.
 until US-05.
 **Independent test**: `uv run python -m scripts.gates all` passes.
 
-- [ ] T023 [US3] `api/contract-allowlist.yaml` with the security of the three operations and
+- [x] T023 [US3] `api/contract-allowlist.yaml` with the security of the three operations and
   `components/securitySchemes`, reason R2
-- [ ] T024 [US3] Run gates 1–3; align the code (or, where research R3 allows, the canon's form
+- [x] T024 [US3] Run gates 1–3; align the code (or, where research R3 allows, the canon's form
   in `contracts/openapi.yaml`) until they pass
 
 ## Phase 6: Polish
 
-- [ ] T025 [P] A trace id on every log line of a request, checked in
+- [x] T025 [P] A trace id on every log line of a request, checked in
   `api/tests/test_reports_api.py` (NFR-02)
-- [ ] T026 [P] One PDF render of the sample within 3 s in `api/tests/test_reports_render.py`
+- [x] T026 [P] One PDF render of the sample within 3 s in `api/tests/test_reports_render.py`
   (NFR-01, a bound, not the load test)
 - [ ] T027 Run every check of quickstart.md; update `docs/core-observations.md` with what
   core should learn from this slice
