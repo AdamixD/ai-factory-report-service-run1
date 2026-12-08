@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-07
-decision-date:
+decision-date: 2026-12-07
 deciders: AdamixD
 supersedes:
 superseded-by:
