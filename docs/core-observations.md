@@ -41,9 +41,11 @@ version it was seen on and what core could change.
 ## 2026-12-07 – syncing to v0.2.1
 
 8. **`Core sync` does not start on a public product repository** (core #307). On every pull
-   request, `core-sync.yml` (`pull_request_target`, ADR-0064) ends in `startup_failure`:
+   request, `core-sync.yml` (`pull_request_target`, core ADR-0064) ends in `startup_failure`:
    GitHub restricts `pull_request_target` on public repositories unless the repository's
    Actions policy allows it. The merge train then refuses every pull request into `develop`
    ("no Core sync check run"), not only sync pull requests. formula-maker hits the same
    (formula-maker#59). Core could name the setting in `bootstrap.md` and check it at init,
    or move the check to a trigger that runs without the setting.
+   Outcome: on 2026-12-07 the maintainer allowed `pull_request_target` in the repository's
+   Actions policy (allowed events); `Core sync` then ran on #3 and the merge train merged it.
